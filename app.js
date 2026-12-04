@@ -98,19 +98,23 @@ function currentView() {
 }
 function typeBadge(c) { var T = TYPES[c.type] || TYPES.deep; return '<span class="badge">' + T.icon + ' ' + T.label + '</span>'; }
 
+function normPass(v) {
+  var a = '٠١٢٣٤٥٦٧٨٩', b = '۰۱۲۳۴۵۶۷۸۹';
+  return String(v || '').replace(/[٠-٩۰-۹]/g, function (c) { var i = a.indexOf(c); return i < 0 ? b.indexOf(c) : i; }).replace(/\s+/g, '');
+}
 function loginView() {
   var w = S.who;
   $app.innerHTML = '<div class="login"><h1 class="brand">بيننا</h1><p>مكان صغير بينكم الاتنين بس</p>' +
     '<div class="who"><button class="m' + (w === 'm' ? ' on m' : '') + '" data-w="m">' + NAMES.m + '</button><button class="n' + (w === 'n' ? ' on n' : '') + '" data-w="n">' + NAMES.n + '</button></div>' +
-    '<input id="pw" type="password" autocomplete="current-password" placeholder="الرقم السري" inputmode="text">' +
+    '<input id="pw" type="password" autocomplete="current-password" placeholder="اختار رقم سري (أول مرة) أو اكتبه" inputmode="text">' +
     '<button class="btn primary" id="go">' + (S.busy ? '<span class="spin"></span>' : 'دخول') + '</button>' +
     '<div class="err">' + esc(S.err) + '</div>' +
-    '<p class="note">أول مرة: الرقم السري اللي هتكتبه هيتحفظ كرقمك. 6 حروف أو أرقام على الأقل.</p></div>';
+    '<p class="note">أول مرة؟ اختار اسمك واكتب رقم سري من اختيارك (6 حروف أو أرقام على الأقل)، وده هيبقى رقمك. المرات الجاية اكتب نفس الرقم.</p></div>';
   $app.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { S.who = b.dataset.w; S.err = ''; loginView(); }; });
   var go = document.getElementById('go'), pw = document.getElementById('pw');
   function submit() {
     if (!S.who) { S.err = 'اختار اسمك الأول'; return loginView(); }
-    var p = pw.value; if (p.length < 6) { S.err = errText('bad'); return loginView(); }
+    var p = normPass(pw.value); if (p.length < 6) { S.err = errText('bad'); return loginView(); }
     S.pass = p; S.busy = true; S.err = ''; loginView();
     call('state').then(function (r) {
       S.busy = false;
